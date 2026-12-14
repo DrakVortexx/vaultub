@@ -1,0 +1,32 @@
+{
+  "name": "vaultoria",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Vaultoria - a multiplayer item-hoarding game with vaults, bazaar and friends. Deployed on Render with a Neon Postgres database.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "build:legacy": "node scripts/build-legacy.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.11.5",
+    "stripe": "^23.2.0",
+    "ws": "^8.17.0"
+  },
+  "devDependencies": {
+    "@babel/core": "^8.1.2",
+    "@babel/preset-env": "^8.0.7",
+    "core-js-bundle": "^3.51.0",
+    "regenerator-runtime": "^0.14.1",
+    "whatwg-fetch": "^3.6.20"
+  }
+}

@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vaultoria</title>
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font-family: "Segoe UI", system-ui, sans-serif;
+    color: #e8eaf2;
+    background: #05060f;
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+  }
+  body::before {
+    content: ""; position: fixed; inset: -25%; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(38% 38% at 22% 26%, rgba(109,77,255,0.20), transparent 62%),
+      radial-gradient(34% 34% at 78% 74%, rgba(79,209,255,0.15), transparent 62%),
+      radial-gradient(30% 30% at 66% 16%, rgba(177,77,255,0.13), transparent 62%);
+    animation: aurora 26s ease-in-out infinite alternate;
+  }
+  @keyframes aurora {
+    from { transform: translate3d(-3%, -2%, 0) scale(1) rotate(-1deg); }
+    to   { transform: translate3d(3%, 2%, 0) scale(1.12) rotate(1deg); }
+  }
+  .topbar {
+    width: 100%; display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 28px; border-bottom: 1px solid rgba(255,255,255,0.07);
+    position: sticky; top: 0; background: rgba(5,6,15,0.85); backdrop-filter: blur(8px); z-index: 5;
+  }
+  .brand { font-size: 22px; font-weight: 800; letter-spacing: 6px; color: #fff;
+    text-shadow: 0 0 18px #4fd1ff, 0 0 44px #6d4dff; text-decoration: none; }
+  .back { font-size: 13px; font-weight: 700; letter-spacing: 1px; color: #8b93bd;
+    text-decoration: none; padding: 8px 16px; border-radius: 20px;
+    border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.05); }
+  .back:hover { color: #fff; background: rgba(255,255,255,0.12); }
+  .wrap { width: min(720px, 94vw); margin: 36px auto 64px; }
+  h1 { text-align: center; font-size: 30px; font-weight: 800; letter-spacing: 4px;
+    margin: 0 0 6px; color: #b98bff; text-shadow: 0 0 26px rgba(185,139,255,0.4); }
+  .sub { text-align: center; color: #8b93bd; font-size: 13px; letter-spacing: 1px;
+    text-transform: uppercase; margin-bottom: 26px; }
+
+  .btn {
+    font-family: inherit; font-weight: 700; letter-spacing: 1px; cursor: pointer;
+    border: none; border-radius: 12px; color: #fff; padding: 11px 20px; font-size: 14px;
+    background: linear-gradient(135deg, #6d4dff, #b14dff);
+    box-shadow: 0 8px 24px rgba(124,92,255,0.4);
+    transition: transform 0.15s ease, box-shadow 0.2s, opacity 0.2s;
+  }
+  .btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(124,92,255,0.6); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+  .btn.ghost { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14); box-shadow: none; color: #c3c8e6; }
+  .btn.ghost:hover:not(:disabled) { background: rgba(255,255,255,0.12); }
+  .btn.green { background: linear-gradient(135deg, #7bdc78, #4fd1ff); box-shadow: 0 8px 24px rgba(123,220,120,0.35); }
+  .btn.small { padding: 8px 16px; font-size: 13px; }
+
+  .card { background: rgba(11,13,29,0.9); border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 20px; padding: 22px 24px; margin-bottom: 20px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.45); }
+  .card h3 { margin: 0 0 14px; font-size: 14px; letter-spacing: 2px; text-transform: uppercase; color: #9aa2cc; }
+  .card h3 + h3, .sect { margin-top: 22px; }
+
+  .inline-form { display: flex; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+  .inline-form input {
+    flex: 1; min-width: 160px; font-family: inherit; font-size: 14px; padding: 11px 14px;
+    border-radius: 10px; color: #fff; background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.12); outline: none;
+  }
+  .inline-form input:focus { border-color: #6d4dff; }
+
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    padding: 12px 4px; border-bottom: 1px solid rgba(255,255,255,0.05); flex-wrap: wrap; }
+  .row:last-child { border-bottom: none; }
+  .row .meta { font-size: 13px; color: #8b93bd; }
+  .row .name { font-weight: 700; font-size: 15px; }
+  .pill { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 12px; }
+  .pill.on { color: #7bdc78; background: rgba(123,220,120,0.14); border: 1px solid rgba(123,220,120,0.4); }
+  .pill.off { color: #8b93bd; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); }
+  .tag { display: inline-block; font-size: 10px; font-weight: 800; letter-spacing: 1px; padding: 3px 9px;
+    border-radius: 10px; text-transform: uppercase; margin-left: 8px; vertical-align: middle; }
+  .tag.admin { color: #ff6b8a; background: rgba(255,107,138,0.14); border: 1px solid rgba(255,107,138,0.45); }
+  .tag.donor { color: #ffd93b; background: rgba(255,217,59,0.14); border: 1px solid rgba(255,217,59,0.45); }
+  .status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+  .status-dot.on { background: #7bdc78; box-shadow: 0 0 8px #7bdc78; }
+  .status-dot.off { background: #5a6188; }
+  .empty-note { color: #5a6188; font-style: italic; font-size: 13px; padding: 10px 4px; }
+  .spinner { color: #8b93bd; font-size: 14px; padding: 30px 0; text-align: center; }
+  .login-note { text-align: center; color: #8b93bd; font-size: 13px; margin-top: 10px; }
+  .login-note a { color: #4fd1ff; }
+
+  .customize-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+  .customize-option {
+    font-family: inherit; cursor: pointer; color: #e8eaf2; text-align: center;
+    background: rgba(255,255,255,0.05); border: 2px solid rgba(255,255,255,0.1);
+    border-radius: 16px; padding: 16px 12px; transition: all 0.2s;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+  }
+  .customize-option:hover:not(.disabled) { transform: translateY(-4px); border-color: rgba(124,92,255,0.6); box-shadow: 0 12px 30px rgba(124,92,255,0.2); }
+  .customize-option.selected { border-color: #7bdc78; box-shadow: 0 0 20px rgba(123,220,120,0.3); }
+  .customize-option.disabled { opacity: 0.4; cursor: not-allowed; }
+  .customize-option.loading { opacity: 0.6; pointer-events: none; }
+  .co-name { font-size: 14px; font-weight: 700; }
+  .co-price { font-size: 12px; color: #8b93bd; }
+
+  .money-chip { font-weight: 700; font-size: 14px; padding: 8px 16px; border-radius: 20px;
+    background: rgba(123,220,120,0.07); border: 1px solid rgba(123,220,120,0.28); color: #7bdc78; }
+
+  .event-banner { border-radius: 16px; padding: 20px; margin-bottom: 8px;
+    background: rgba(11,13,29,0.9); border: 1px solid rgba(255,255,255,0.09); }
+  .event-title { font-size: 24px; font-weight: 800; letter-spacing: 2px; }
+  .event-desc { font-size: 13px; color: #8b93bd; margin-top: 8px; line-height: 1.5; }
+  .event-items { display: flex; flex-direction: column; }
+  .event-item { display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 4px; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 14px; }
+  .event-item:last-child { border-bottom: none; }
+  .event-value { font-weight: 700; color: #7bdc78; }
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 50;
+    background: rgba(11,13,29,0.95); border: 1px solid rgba(124,92,255,0.5); border-radius: 14px;
+    padding: 12px 22px; font-size: 14px; font-weight: 700; color: #fff;
+    box-shadow: 0 16px 50px rgba(0,0,0,0.6); display: none; }
+  .toast.show { display: block; animation: tin 0.3s ease; }
+  @keyframes tin { from { opacity: 0; transform: translate(-50%, 10px); } }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <a class="brand" href="/">VAULTORIA</a>
+    <a class="back" href="/">&larr; Back to Game</a>
+  </div>
+  <div class="wrap" id="wrap"><div class="spinner">Loading...</div></div>
+  <div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+var token = localStorage.getItem('vaultoria_token') || null;
+var wrap = document.getElementById('wrap');
+var toastEl = document.getElementById('toast');
+var toastTimer = null;
+
+function api(path, opts) {
+  opts = opts || {};
+  var headers = { 'Content-Type': 'application/json' };
+  if (token) headers.Authorization = 'Bearer ' + token;
+  return fetch('/api' + path, Object.assign({}, opts, { headers: headers })).then(function (res) {
+    return res.json().then(function (data) {
+      if (!res.ok) { var err = new Error(data.error || ('Request failed (' + res.status + ')')); err.status = res.status; throw err; }
+      return data;
+    });
+  });
+}
+function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function toast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 2600);
+}
+var SUF = ["","K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","UDc","DDc","TDc","QaDc","QiDc","SxDc"];
+function fmt(n) {
+  n = Math.floor(Number(n) || 0);
+  if (n < 1000) return '' + n;
+  var i = 0;
+  while (n >= 1000 && i < SUF.length - 1) { n /= 1000; i++; }
+  if (n >= 100) return n.toFixed(0) + SUF[i];
+  if (n >= 10) return n.toFixed(1) + SUF[i];
+  return n.toFixed(2) + SUF[i];
+}
+function head(title, sub) {
+  return '<h1>' + title + '</h1><div class="sub">' + (sub || '') + '</div>';
+}
+function needLogin() {
+  wrap.innerHTML = head('SIGN IN REQUIRED', 'This page needs an account') +
+    '<div class="card"><div class="empty-note" style="text-align:center;padding:20px">You need to be signed in to Vaultoria first.<div class="login-note"><a href="/">Go to Vaultoria</a></div></div></div>';
+}
+
+/* ---------------- SERVERS ---------------- */
+function pageServers() {
+  wrap.innerHTML = head('SERVERS', 'Open worlds &middot; 8 keepers per world') + '<div class="card"><div class="spinner">Loading worlds...</div></div>';
+  api('/servers').then(function (r) {
+    var servers = (r && r.servers) || [];
+    var html = '<div class="inline-form"><input id="newServerName" maxlength="40" placeholder="New world name"><button class="btn green" id="createServerBtn" type="button">Create World</button></div>';
+    if (!servers.length) html += '<div class="empty-note">No open servers yet. Create one!</div>';
+    for (var i = 0; i < servers.length; i++) {
+      var s = servers[i];
+      var full = s.members >= s.capacity;
+      html += '<div class="row"><div><div class="name">World ' + s.id + '</div>' +
+        '<div class="meta">' + s.members + ' / ' + s.capacity + ' keepers</div></div>' +
+        '<button class="btn ' + (full ? 'ghost' : 'green') + '" data-join="' + s.id + '"' + (full ? ' disabled' : '') + '>' +
+        (full ? 'Full' : 'Join') + '</button></div>';
+    }
+    wrap.querySelector('.card').innerHTML = html;
+    wrap.querySelector('#createServerBtn').addEventListener('click', function () {
+      var name = (wrap.querySelector('#newServerName').value || '').trim() || 'My World';
+      api('/servers', { method: 'POST', body: JSON.stringify({ name: name }) })
+        .then(pageServers).catch(function (e) { toast(e.message); });
+    });
+    wrap.querySelectorAll('[data-join]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        localStorage.setItem('vaultoria_pending_join', b.getAttribute('data-join'));
+        window.location.href = '/';
+      });
+    });
+  }).catch(function (e) {
+    wrap.querySelector('.card').innerHTML = '<div class="empty-note">' + esc(e.message) + '</div>';
+  });
+}
+
+/* ---------------- PROFILES ---------------- */
+function statRow(label, value) {
+  return '<div class="row"><div class="meta">' + label + '</div><div class="name" style="font-size:14px">' + value + '</div></div>';
+}
+function gotoProfile(username) {
+  window.location.href = '/profiles?u=' + encodeURIComponent(username);
+}
+function pageProfiles() {
+  var u = new URLSearchParams(window.location.search).get('u');
+  if (u) return pageOneProfile(u);
+  wrap.innerHTML = head('PROFILES', 'Look up keepers and manage friends') +
+    '<div class="card"><h3>Find Keepers</h3>' +
+      '<div class="inline-form"><input id="profileSearch" maxlength="20" placeholder="Search by username"><button class="btn" id="profileSearchBtn" type="button">Search</button></div>' +
+      '<div id="searchResults"><div class="empty-note">Type a name to search for keepers.</div></div></div>' +
+    '<div class="card" id="friendsCard"><div class="spinner">Loading friends...</div></div>';
+  var input = wrap.querySelector('#profileSearch');
+  function doSearch() {
+    var q = (input.value || '').trim();
+    var box = wrap.querySelector('#searchResults');
+    if (!q) { box.innerHTML = '<div class="empty-note">Type a name to search for keepers.</div>'; return; }
+    box.innerHTML = '<div class="spinner">Searching...</div>';
+    api('/profiles/search?q=' + encodeURIComponent(q)).then(function (r) {
+      var ps = (r && r.players) || [];
+      if (!ps.length) { box.innerHTML = '<div class="empty-note">No keepers found matching "' + esc(q) + '".</div>'; return; }
+      var html = '';
+      for (var i = 0; i < ps.length; i++) {
+        var p = ps[i];
+        html += '<div class="row"><div><div class="name"><span class="status-dot ' + (p.online ? 'on' : 'off') + '"></span>' + esc(p.username) + '</div>' +
+          '<div class="meta">' + (p.online ? 'Online now' : 'Offline') + '</div></div>' +
+          '<button class="btn ghost small" data-view="' + esc(p.username) + '" type="button">View Profile</button></div>';
+      }
+      box.innerHTML = html;
+      box.querySelectorAll('[data-view]').forEach(function (b) {
+        b.addEventListener('click', function () { gotoProfile(b.getAttribute('data-view')); });
+      });
+    }).catch(function (e) { box.innerHTML = '<div class="empty-note">' + esc(e.message) + '</div>'; });
+  }
+  wrap.querySelector('#profileSearchBtn').addEventListener('click', doSearch);
+  input.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') doSearch(); });
+  loadFriendsCard();
+}
+function loadFriendsCard() {
+  var card = wrap.querySelector('#friendsCard');
+  if (!card) return;
+  api('/friends').then(function (data) {
+    var html = '';
+    if (data.incoming && data.incoming.length) {
+      html += '<h3>Friend Requests</h3>';
+      for (var i = 0; i < data.incoming.length; i++) {
+        var f = data.incoming[i];
+        html += '<div class="row"><div><div class="name">' + esc(f.username) + '</div><div class="meta">wants to be friends</div></div>' +
+          '<span><button class="btn green small" data-accept="' + f.id + '" type="button">Accept</button> <button class="btn ghost small" data-remove="' + f.id + '" type="button">Decline</button></span></div>';
+      }
+    }
+    if (data.outgoing && data.outgoing.length) {
+      html += '<h3 class="sect">Sent Requests</h3>';
+      for (var j = 0; j < data.outgoing.length; j++) {
+        html += '<div class="row"><div class="name">' + esc(data.outgoing[j].username) + '</div><span class="pill off">pending</span></div>';
+      }
+    }
+    html += '<h3 class="sect">Your Friends</h3>';
+    if (!data.friends || !data.friends.length) html += '<div class="empty-note">No friends yet. Search for a keeper above and open their profile to add them.</div>';
+    for (var k = 0; k < (data.friends || []).length; k++) {
+      var fr = data.friends[k];
+      var frTags = (fr.isAdmin ? '<span class="tag admin">Admin</span>' : '') + (fr.donor ? '<span class="tag donor">Donor</span>' : '');
+      html += '<div class="row"><div><div class="name"><span class="status-dot ' + (fr.online ? 'on' : 'off') + '"></span>' + esc(fr.username) + frTags + '</div>' +
+        '<div class="meta">' + (fr.online ? 'Online now' : 'Offline') + '</div></div>' +
+        '<span><button class="btn ghost small" data-profile="' + esc(fr.username) + '" type="button">Profile</button> <button class="btn ghost small" data-remove="' + fr.id + '" type="button">Remove</button></span></div>';
+    }
+    card.innerHTML = html;
+    card.querySelectorAll('[data-accept]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        api('/friends/' + b.getAttribute('data-accept') + '/accept', { method: 'POST' }).then(loadFriendsCard).catch(function (e) { toast(e.message); });
+      });
+    });
+    card.querySelectorAll('[data-remove]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        api('/friends/' + b.getAttribute('data-remove'), { method: 'DELETE' }).then(loadFriendsCard).catch(function (e) { toast(e.message); });
+      });
+    });
+    card.querySelectorAll('[data-profile]').forEach(function (b) {
+      b.addEventListener('click', function () { gotoProfile(b.getAttribute('data-profile')); });
+    });
+  }).catch(function (e) {
+    card.innerHTML = '<div class="empty-note">' + esc(e.message) + '</div>';
+  });
+}
+function pageOneProfile(username) {
+  wrap.innerHTML = head('PROFILE', 'Public keeper profile') + '<div class="card"><div class="spinner">Loading profile...</div></div>';
+  api('/profiles/' + encodeURIComponent(username)).then(function (data) {
+    var p = data.profile || {};
+    var rel = data.relationship || { status: 'none', id: null };
+    var tags = (p.isAdmin ? '<span class="tag admin">Admin</span>' : '') +
+      (p.donor ? '<span class="tag donor">Donor</span>' : '');
+    var html = '<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">' +
+      '<div style="font-size:40px">&#128100;</div>' +
+      '<div><div class="name" style="font-size:22px"><span class="status-dot ' + (p.online ? 'on' : 'off') + '"></span>' + esc(p.username) + tags + '</div>' +
+      '<div class="meta">' + (p.online ? 'Online now' : 'Offline') + (p.self ? ' &middot; This is you' : '') + '</div></div>' +
+      '<div style="margin-left:auto" id="profileAction"></div></div>';
+    html += '<h3 class="sect">Stats</h3>';
+    html += statRow('Money', '$' + fmt(p.money));
+    html += statRow('Level', 'Lv ' + p.level);
+    html += statRow('Rebirths', p.rebirths);
+    html += statRow('Items held', fmt(p.itemTotal) + ' (' + p.itemKinds + ' kinds)');
+    html += statRow('Items generated', fmt(p.generated));
+    html += statRow('Achievements', p.achievements);
+    html += statRow('Trades', p.trades);
+    html += statRow('Breaches', p.breaches);
+    html += statRow('Warzone record', p.wzWins + 'W / ' + p.wzLosses + 'L');
+    html += statRow('First joined', p.joined ? new Date(p.joined).toLocaleDateString() : 'Unknown');
+    html += '<div class="sect"><a class="btn ghost small" href="/profiles">&larr; Back to Profiles</a></div>';
+    wrap.querySelector('.card').innerHTML = html;
+
+    var action = wrap.querySelector('#profileAction');
+    if (p.self) {
+      action.innerHTML = '<span class="pill off">This is you</span>';
+    } else if (rel.status === 'friends') {
+      var rb = document.createElement('button');
+      rb.className = 'btn ghost small'; rb.type = 'button'; rb.textContent = 'Remove Friend';
+      rb.addEventListener('click', function () {
+        api('/friends/' + rel.id, { method: 'DELETE' }).then(function () { toast('FRIEND REMOVED'); pageOneProfile(username); }).catch(function (e) { toast(e.message); });
+      });
+      action.appendChild(rb);
+    } else if (rel.status === 'outgoing') {
+      action.innerHTML = '<span class="pill off">Request pending</span>';
+    } else if (rel.status === 'incoming') {
+      var ab = document.createElement('button');
+      ab.className = 'btn green small'; ab.type = 'button'; ab.textContent = 'Accept Request';
+      ab.addEventListener('click', function () {
+        api('/friends/' + rel.id + '/accept', { method: 'POST' }).then(function () { toast('FRIEND ADDED'); pageOneProfile(username); }).catch(function (e) { toast(e.message); });
+      });
+      action.appendChild(ab);
+    } else {
+      var add = document.createElement('button');
+      add.className = 'btn small'; add.type = 'button'; add.textContent = 'Add Friend';
+      add.addEventListener('click', function () {
+        add.disabled = true;
+        api('/friends/request', { method: 'POST', body: JSON.stringify({ username: username }) })
+          .then(function () { toast('REQUEST SENT'); pageOneProfile(username); })
+          .catch(function (e) { toast(e.message); add.disabled = false; });
+      });
+      action.appendChild(add);
+    }
+  }).catch(function (e) {
+    wrap.querySelector('.card').innerHTML = '<div class="empty-note">' + esc(e.message) + '</div><div class="sect"><a class="btn ghost small" href="/profiles">&larr; Back to Profiles</a></div>';
+  });
+}
+
+/* ---------------- SETTINGS ---------------- */
+var PRIVACY = [
+  { id: 'everyone', name: 'Everyone', desc: 'Any keeper online can send you a trade request.' },
+  { id: 'friends', name: 'Friends Only', desc: 'Only your friends can trade with you.' },
+  { id: 'off', name: 'Off', desc: 'Nobody can send you trade requests.' }
+];
+function pageSettings() {
+  wrap.innerHTML = head('SETTINGS', 'Game preferences') + '<div class="card"><div class="spinner">Loading settings...</div></div>';
+  api('/me').then(function (r) {
+    var current = (r.state && r.state.tradePrivacy) || 'everyone';
+    var html = '<h3>Trade Requests</h3><div style="font-size:13px;color:#8b93bd;margin-bottom:14px">Who can send you trade requests.</div>';
+    for (var i = 0; i < PRIVACY.length; i++) {
+      var o = PRIVACY[i];
+      var sel = current === o.id;
+      html += '<div class="row" style="' + (sel ? 'border-color:rgba(123,220,120,0.4)' : '') + '">' +
+        '<div><div class="name">' + o.name + '</div><div class="meta">' + o.desc + '</div></div>' +
+        '<button class="btn ' + (sel ? 'green' : 'ghost') + ' small" data-priv="' + o.id + '"' + (sel ? ' disabled' : '') + '>' +
+        (sel ? 'Active' : 'Select') + '</button></div>';
+    }
+    wrap.querySelector('.card').innerHTML = html;
+    wrap.querySelectorAll('[data-priv]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        api('/settings', { method: 'POST', body: JSON.stringify({ tradePrivacy: b.getAttribute('data-priv') }) })
+          .then(function () { toast('SETTINGS SAVED'); pageSettings(); }).catch(function (e) { toast(e.message); });
+      });
+    });
+  }).catch(function (e) {
+    wrap.querySelector('.card').innerHTML = '<div class="empty-note">' + esc(e.message) + '</div>';
+  });
+}
+
+/* ---------------- CUSTOMIZE ---------------- */
+function pageCustomize() {
+  wrap.innerHTML = head('CUSTOMIZE', 'Character appearance') + '<div class="card"><div class="spinner">Loading...</div></div>';
+  api('/me').then(function (r) {
+    var state = r.state || {};
+    var money = Number(state.money || 0);
+    var ownedProducts = Array.isArray(state.ownedProducts) ? state.ownedProducts : [];
+    var bpCosmetics = Array.isArray(state.bpCosmetics) ? state.bpCosmetics : [];
+    var html = '<div style="display:flex;justify-content:flex-end;margin-bottom:10px"><span class="money-chip">$' + fmt(money) + '</span></div>' +
+      '<h3>Character Color</h3><div class="customize-grid" id="colorGrid"></div>' +
+      '<h3 class="sect">Trail Effect</h3><div class="customize-grid" id="trailGrid"></div>' +
+      '<h3 class="sect">Glow Effect</h3><div class="customize-grid" id="glowGrid"></div>';
+    wrap.querySelector('.card').innerHTML = html;
+
+    var colors = [
+      { id: '47', name: 'Default', price: 0 },
+      { id: '0', name: 'Red', price: 5000 },
+      { id: '120', name: 'Green', price: 5000 },
+      { id: '200', name: 'Blue', price: 5000 },
+      { id: '280', name: 'Purple', price: 10000 },
+      { id: '60', name: 'Gold', price: 25000 },
+      { id: '180', name: 'Cyan', price: 50000 },
+      { id: '300', name: 'Magenta', price: 100000 },
+      { id: '160', name: 'Teal Aura', price: 0, battlepass: 'color:160' },
+      { id: '330', name: 'Rose Aura', price: 0, battlepass: 'color:330' }
+    ];
+    var trails = [
+      { id: 'none', name: 'None', price: 0 },
+      { id: 'sparkle', name: 'Sparkle', price: 25000 },
+      { id: 'fire', name: 'Fire', price: 100000 },
+      { id: 'rainbow', name: 'Rainbow', price: 500000 },
+      { id: 'golden', name: 'Golden Sparkle', price: 0, store: true },
+      { id: 'aurora', name: 'Aurora Trail', price: 0, battlepass: 'trail:aurora' },
+      { id: 'void', name: 'Void Trail', price: 0, battlepass: 'trail:void' },
+      { id: 'cosmic', name: 'Cosmic Trail', price: 0, battlepass: 'trail:cosmic' }
+    ];
+    var glows = [
+      { id: 'none', name: 'None', price: 0 },
+      { id: 'soft', name: 'Soft Glow', price: 50000 },
+      { id: 'bright', name: 'Bright Glow', price: 250000 },
+      { id: 'pulsing', name: 'Pulsing Glow', price: 1000000 }
+    ];
+
+    function renderOption(type, options, containerId, current) {
+      var container = document.getElementById(containerId);
+      container.innerHTML = '';
+      for (var i = 0; i < options.length; i++) {
+        (function (opt) {
+          var storeOwned = opt.store ? ownedProducts.indexOf('golden-sparkle') !== -1 : false;
+          var bpOwned = opt.battlepass ? bpCosmetics.indexOf(opt.battlepass) !== -1 : false;
+          var owned = (opt.price === 0 && !opt.store && !opt.battlepass) || current === opt.id || storeOwned || bpOwned;
+          var canAfford = money >= opt.price;
+          var selected = current === opt.id;
+          var btn = document.createElement('button');
+          btn.className = 'customize-option' + (selected ? ' selected' : '');
+          btn.style.backgroundColor = type === 'color' ? 'hsl(' + opt.id + ', 70%, 50%)' : '#2a2d3e';
+          btn.innerHTML = '<div class="co-name">' + opt.name + '</div>' +
+            '<div class="co-price">' + (owned ? 'OWNED' : opt.store ? '$2.99' : opt.battlepass ? 'BATTLE PASS' : '$' + fmt(opt.price)) + '</div>';
+          if (!owned && opt.store) {
+            btn.classList.add('disabled');
+            btn.title = 'Available in the Store';
+            btn.addEventListener('click', function () { window.location.href = '/store'; });
+          } else if (!owned && opt.battlepass) {
+            btn.classList.add('disabled');
+            btn.title = 'Unlock this reward in the Battle Pass';
+            btn.addEventListener('click', function () { window.location.href = '/store?tab=pass'; });
+          } else if (!owned && !canAfford) {
+            btn.classList.add('disabled');
+          } else if (!selected) {
+            btn.addEventListener('click', function () {
+              btn.classList.add('loading');
+              api('/customize', { method: 'POST', body: JSON.stringify({ type: type, id: opt.id }) })
+                .then(function (res) {
+                  state = res.state;
+                  money = Number(state.money || money);
+                  toast(opt.name + ' applied!');
+                  pageCustomize();
+                })
+                .catch(function (e) { toast(e.message); btn.classList.remove('loading'); });
+            });
+          }
+          container.appendChild(btn);
+        })(options[i]);
+      }
+    }
+
+    renderOption('color', colors, 'colorGrid', state.customColor || '47');
+    renderOption('trail', trails, 'trailGrid', state.customTrail || 'none');
+    renderOption('glow', glows, 'glowGrid', state.customGlow || 'none');
+  }).catch(function (e) {
+    wrap.querySelector('.card').innerHTML = '<div class="empty-note">' + esc(e.message) + '</div>';
+  });
+}
+
+/* ---------------- ADMIN ---------------- */
+function pageAdmin() {
+  wrap.innerHTML = head('ADMIN', 'Server management') + '<div class="card"><div class="spinner">Loading...</div></div>';
+  api('/me').then(function (r) {
+    if (!r.user || !r.user.isAdmin) {
+      wrap.querySelector('.card').innerHTML = '<div class="empty-note">You are not an admin.</div>';
+      return;
+    }
+    var html = '<h3>Announcement</h3><div class="inline-form"><input id="announceText" maxlength="240" placeholder="Global message"><button class="btn" id="announceBtn" type="button">Send</button></div>';
+    html += '<h3 class="sect">Ban / Unban</h3><div class="inline-form"><input id="banUsername" placeholder="Username"><input id="banMinutes" type="number" placeholder="Minutes (default 1440)" style="width:160px"><label style="display:flex;align-items:center;gap:6px;font-size:13px;color:#c3c8e6"><input type="checkbox" id="banPermanent"> Permanent</label><button class="btn" id="banBtn" type="button">Toggle Ban</button></div>';
+    html += '<h3 class="sect">Mute / Unmute</h3><div class="inline-form"><input id="muteUsername" placeholder="Username"><input id="muteMinutes" type="number" placeholder="Minutes (default 10)" style="width:160px"><label style="display:flex;align-items:center;gap:6px;font-size:13px;color:#c3c8e6"><input type="checkbox" id="mutePermanent"> Permanent</label><button class="btn" id="muteBtn" type="button">Toggle Mute</button></div>';
+    html += '<h3 class="sect">Kick</h3><div class="inline-form"><input id="kickUsername" placeholder="Username"><button class="btn" id="kickBtn" type="button">Kick</button></div>';
+    html += '<h3 class="sect">Set Money</h3><div class="inline-form"><input id="moneyUsername" placeholder="Username"><input id="moneyAmount" type="number" placeholder="Amount (+/-)" style="width:160px"><button class="btn" id="moneyBtn" type="button">Set</button></div>';
+    html += '<h3 class="sect">Set Level</h3><div class="inline-form"><input id="levelUsername" placeholder="Username"><input id="levelAmount" type="number" placeholder="Level (1-100)" style="width:160px"><button class="btn" id="levelBtn" type="button">Set</button></div>';
+    html += '<h3 class="sect">Clear Items</h3><div class="inline-form"><input id="clearUsername" placeholder="Username"><button class="btn" id="clearBtn" type="button">Clear All</button></div>';
+    html += '<h3 class="sect">Reset Progress</h3><div class="inline-form"><input id="resetUsername" placeholder="Username"><button class="btn ghost" id="resetBtn" type="button">Full Reset</button></div>';
+    html += '<h3 class="sect">Give Item</h3><div class="inline-form"><input id="giveUsername" placeholder="Username"><input id="giveItem" placeholder="Item name"><input id="giveQty" type="number" placeholder="Qty" value="1" style="width:80px"><input id="giveMut" placeholder="Mutation (optional)" style="width:120px"><button class="btn green" id="giveBtn" type="button">Give</button></div>';
+    html += '<h3 class="sect">Remove Item</h3><div class="inline-form"><input id="removeUsername" placeholder="Username"><input id="removeItem" placeholder="Item name"><input id="removeQty" type="number" placeholder="Qty" value="1" style="width:80px"><button class="btn" id="removeBtn" type="button">Remove</button></div>';
+    html += '<h3 class="sect">Remove Mutation</h3><div class="inline-form"><input id="remMutUsername" placeholder="Username"><input id="remMutItem" placeholder="Item name"><input id="remMutName" placeholder="Mutation"><input id="remMutQty" type="number" placeholder="Qty" value="1" style="width:80px"><button class="btn" id="remMutBtn" type="button">Remove</button></div>';
+    html += '<h3 class="sect">Give All</h3><div class="inline-form"><input id="giveAllItem" placeholder="Item name"><input id="giveAllQty" type="number" placeholder="Qty" value="1" style="width:80px"><input id="giveAllMut" placeholder="Mutation (optional)" style="width:120px"><select id="giveAllScope" style="padding:11px 14px;border-radius:10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);color:#fff;outline:none"><option value="all">All Players</option><option value="online">Online Only</option></select><button class="btn green" id="giveAllBtn" type="button">Give</button></div>';
+    html += '<h3 class="sect">Guarantee Generate</h3><div class="inline-form"><input id="guaranteeUsername" placeholder="Username"><select id="guaranteeRarity" style="padding:11px 14px;border-radius:10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);color:#fff;outline:none"><option value="common">Common</option><option value="uncommon">Uncommon</option><option value="rare">Rare</option><option value="epic">Epic</option><option value="legendary">Legendary</option><option value="mythic">Mythic</option><option value="divine">Divine</option><option value="celestial">Celestial</option><option value="eternal">Eternal</option><option value="omniversal">Omniversal</option></select><button class="btn green" id="guaranteeBtn" type="button">Set</button></div>';
+    html += '<h3 class="sect">Server Restart</h3><div class="inline-form"><button class="btn ghost" id="restartBtn" type="button">Restart Server</button></div>';
+    wrap.querySelector('.card').innerHTML = html;
+
+    // Announcement
+    wrap.querySelector('#announceBtn').addEventListener('click', function () {
+      var text = (wrap.querySelector('#announceText').value || '').trim();
+      if (!text) return toast('Message required');
+      api('/admin/announce', { method: 'POST', body: JSON.stringify({ text: text }) })
+        .then(function () { toast('ANNOUNCEMENT SENT'); wrap.querySelector('#announceText').value = ''; })
+        .catch(function (e) { toast(e.message); });
+    });
+
+    // Ban
+    wrap.querySelector('#banBtn').addEventListener('click', function () {
+      var username = (wrap.querySelector('#banUsername').value || '').trim();
+      var minutes = parseInt(wrap.querySelector('#banMinutes').value, 10) || 1440;
+      var permanent = wrap.querySelector('#banPermanent').checked;
+      if (!username) return toast('Username required');
+      api('/admin/ban', { method: 'POST', body: JSON.stringify({ username: username, minutes: minutes, permanent: permanent }) })
+        .then(function (r) { toast(r.banned ? 'BANNED' : 'UNBANNED'); })
+        .catch(function (e) { toast(e.message); });
+    });
+
+    // Mute
+    wrap.querySelector('#muteBtn').addEventListener('click', function () {
+      var username = (wrap.querySelector('#muteUsername').value || '').trim();
+      var minutes = parseInt(wrap.querySelector('#muteMinutes').value, 10) || 10;
+      var permanent = wrap.querySelector('#mutePermanent').checked;
+      if (!username) return toast('Username required');
+      api('/admin/mute', { method: 'POST', body: JSON.stringify({ username: username, minutes: minutes, permanent: permanent }) })
+        .then(function (r) { toast(r.muted ? 'MUTED' : 'UNMUTED'); })
+        .catch(function (e) { toast(e.message); });
+    });
+
+    // Kick
+    wrap.querySelector('#kickBtn').addEventListener('click', function () {
+      var username = (wrap.querySelector('#kickUsername').value || '').trim();
+      if (!username) return toast('Username required');
+      api('/admin/kick', { method: 'POST', body: JSON.stringify({ username: username }) })
+        .then(function () { toast('KICKED'); })
+        .catch(function (e) { toast(e.message); });
+    });
+
+    // Set Money
+    wrap.querySelector('#moneyBtn').addEventListener('click', function () {
+      var username = (wrap.querySelector('#moneyUsername').value || '').trim();
+      var amount = parseInt(wrap.querySelector('#moneyAmount').value, 10) || 0;
+      if (!username) return toast('Username required');
+      api('/admin/set-money', { method: 'POST', body: JSON.stringify({ username: username, amount: amount }) })
+        .then(function () { toast('MONEY SET'); })
+        .catch(function (e) { toast(e.message); });
+    });
+
+    // Set Level
+    wrap.querySelector('#levelBtn').addEventListener('click', function () {
+      var username = (wrap.querySelector('#levelUsername').value || '').trim();
+      var level = parseInt(wrap.querySelector('#levelAmount').value, 10) || 1;
+      if (!username) return toast('Username required');
+      api('/admin/set-level', { method: 'POST', body: JSON.stringify({ username: username, level: level }) })
+        .then(function () { toast('LEVEL SET'); })
+        .catch(function (e) { toast(e.message); });
+    });
+
+    // Clear Items
+    wrap.querySelector('#clearBtn').addEventListener('click', function () {
+      var username = (wrap.querySelector('#clearUsername').value || '').trim();
+      if (!username) return toast('Username required');
+      api('/admin/clear-items', { method: 'POST', body: JSON.stringify({ username: username }) })
+        .then(function () { toast('ITEMS CLEARED'); })
+        .catch(function (e) { toast(e.message); });
+    });
+
+    // Reset Progress
+    wrap.querySelector('#resetBtn').addEventListener('click', function () {
+      var username = (wrap.querySelector('#resetUsername').value || '').trim();
+      if (!username) return toast('Username required');
+      if (!confirm('Are you sure you want to fully reset this player?')) return;
+      api('/admin/reset-progress', { method: 'POST', body: JSON.stringify({ username: username }) })
+        .then(function () { toast('PROGRESS RESET'); })
+        .catch(function (e) { toast(e.message); });
+    });
+
+    // Give Item
+    wrap.querySelector('#giveBtn').addEventListener('click', function () {
+      var username = (wrap.querySelector('#giveUsername').value || '').trim();
+      var item = (wrap.querySelector('#giveItem').value || '').trim();
+      var qty = parseInt(wrap.querySelector('#giveQty').value, 10) || 1;
+      var mut = (wrap.querySelector('#giveMut').value || '').trim() || null;
+      if (!username || !item) return toast('Username and item required');
+      api('/admin/give-item', { method: 'POST', body: JSON.stringify({ username: username, item: item, quantity: qty, mutation: mut }) })
+        .then(function () { toast('ITEM GIVEN'); })
+        .catch(function (e) { toast(e.message); });
+    });
+
+    // Remove Item
+    wrap.querySelector('#removeBtn').addEventListener('click', function () {
+      var username = (wrap.querySelector('#removeUsername').value || '').trim();
+      var item = (wrap.querySelector('#removeItem').value || '').trim();
+      var qty = parseInt(wrap.querySelector('#removeQty').value, 10) || 1;
+      if (!username || !item) return toast('Username and item required');
+      api('/admin/remove-item', { method: 'POST', body: JSON.stringify({ username: username, item: item, quantity: qty }) })
+        .then(function () { toast('ITEM REMOVED'); })
+        .catch(function (e) { toast(e.message); });
+    });
+
+    // Remove Mutation
+    wrap.querySelector('#remMutBtn').addEventListener('click', function () {
+      var username = (wrap.querySelector('#remMutUsername').value || '').trim();
+      var item = (wrap.querySelector('#remMutItem').value || '').trim();
+      var mut = (wrap.querySelector('#remMutName').value || '').trim();
+      var qty = parseInt(wrap.querySelector('#remMutQty').value, 10) || 1;
+      if (!username || !item || !mut) return toast('Username, item, and mutation required');
+      api('/admin/remove-mutation', { method: 'POST', body: JSON.stringify({ username: username, item: item, mutation: mut, quantity: qty }) })
+        .then(function () { toast('MUTATION REMOVED'); })
+        .catch(function (e) { toast(e.message); });
+    });
+
+    // Give All
+    wrap.querySelector('#giveAllBtn').addEventListener('click', function () {
+      var item = (wrap.querySelector('#giveAllItem').value || '').trim();
+      var qty = parseInt(wrap.querySelector('#giveAllQty').value, 10) || 1;
+      var mut = (wrap.querySelector('#giveAllMut').value || '').trim() || null;
+      var scope = wrap.querySelector('#giveAllScope').value;
+      if (!item) return toast('Item required');
+      api('/admin/give-all', { method: 'POST', body: JSON.stringify({ item: item, quantity: qty, mutation: mut, scope: scope }) })
+        .then(function (r) { toast('GIVEN TO ' + r.updated + ' PLAYERS'); })
+        .catch(function (e) { toast(e.message); });
+    });
+
+    // Guarantee Generate
+    wrap.querySelector('#guaranteeBtn').addEventListener('click', function () {
+      var username = (wrap.querySelector('#guaranteeUsername').value || '').trim();
+      var rarity = wrap.querySelector('#guaranteeRarity').value;
+      if (!username) return toast('Username required');
+      api('/admin/guarantee-generate', { method: 'POST', body: JSON.stringify({ username: username, rarity: rarity }) })
+        .then(function () { toast('GUARANTEE SET'); })
+        .catch(function (e) { toast(e.message); });
+    });
+
+    // Restart
+    wrap.querySelector('#restartBtn').addEventListener('click', function () {
+      if (!confirm('Are you sure you want to restart the server?')) return;
+      api('/admin/restart', { method: 'POST' })
+        .then(function () { toast('RESTARTING...'); })
+        .catch(function (e) { toast(e.message); });
+    });
+  }).catch(function (e) {
+    wrap.querySelector('.card').innerHTML = '<div class="empty-note">' + esc(e.message) + '</div>';
+  });
+}
+
+/* ---------------- EVENT ---------------- */
+var EVENT_ITEMS = {
+  rush: [
+    ['Rushlight Capacitor', 50], ['Velocity Core', 250], ['Blitz Circuit', 1500],
+    ['Hyperdrive Prism', 12000], ['Tempest Rush Engine', 150000]
+  ],
+  christmas: [
+    ['Candy Cane Shard', 25], ['Frosted Circuit', 60], ['Jingle Bell Alloy', 150],
+    ['Gingerbread Core', 400], ['Snowglobe Prism', 1000], ['Tinsel Power Cell', 3000],
+    ['Reindeer Flux Drive', 10000], ['North Star Fragment', 50000],
+    ["Santa's Sigil", 250000], ['Christmas Miracle', 1000000]
+  ]
+};
+var EVENTS = [
+  { key: 'rush', name: 'Rush Week', startMonth: 11, startDay: 20, endMonth: 11, endDay: 30, color: '#ff9f1c',
+    items: 'rush', desc: 'Limited Rush items drop from the generator, and every generate has a 5% chance to roll the Rush mutation on any item.' },
+  { key: 'christmas', name: 'Christmas Event', startMonth: 12, startDay: 1, endMonth: 12, endDay: 25, color: '#ff6b6b',
+    items: 'christmas', desc: 'Limited holiday items drop from the generator, and the world gets a festive new look.' }
+];
+var MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+function eventWindowActive(ev, date) {
+  date = date || new Date();
+  var m = date.getUTCMonth() + 1, d = date.getUTCDate();
+  return (m > ev.startMonth || (m === ev.startMonth && d >= ev.startDay)) &&
+    (m < ev.endMonth || (m === ev.endMonth && d <= ev.endDay));
+}
+function eventRangeText(ev) {
+  var start = MONTH_NAMES[ev.startMonth - 1] + ' ' + ev.startDay;
+  var end = (ev.startMonth === ev.endMonth ? '' : MONTH_NAMES[ev.endMonth - 1] + ' ') + ev.endDay;
+  return start + '\u2013' + end;
+}
+function pageEvent() {
+  var current = null;
+  for (var i = 0; i < EVENTS.length; i++) if (eventWindowActive(EVENTS[i])) { current = EVENTS[i]; break; }
+  var html = head('EVENT', 'Seasonal events & limited items');
+  if (current) {
+    html += '<div class="card"><div class="event-banner">' +
+      '<div class="event-title" style="color:' + current.color + '">' + esc(current.name) + '</div>' +
+      '<div class="event-desc">' + esc(eventRangeText(current)) + ' &middot; ' + esc(current.desc) + '</div></div>' +
+      '<div class="event-items">';
+    var items = EVENT_ITEMS[current.items] || [];
+    for (var j = 0; j < items.length; j++) {
+      html += '<div class="event-item"><span style="color:' + current.color + '">' + esc(items[j][0]) + '</span>' +
+        '<span class="event-value">$' + fmt(Math.round(items[j][1] * 1.25)) + '</span></div>';
+    }
+    html += '</div></div>';
+  } else {
+    html += '<div class="card"><div class="empty-note" style="padding:8px 4px 14px">No event is live right now. Seasonal events bring limited items and special rewards. Check back soon.</div></div>';
+    // Show upcoming events anyway
+    html += '<div class="card"><h3>Upcoming</h3>';
+    for (var k = 0; k < EVENTS.length; k++) {
+      var ev = EVENTS[k];
+      if (eventWindowActive(ev)) continue;
+      html += '<div class="row"><div><div class="name" style="color:' + ev.color + '">' + esc(ev.name) + '</div>' +
+        '<div class="meta">' + esc(eventRangeText(ev)) + '</div></div><span class="pill off">soon</span></div>';
+    }
+    html += '</div>';
+  }
+  wrap.innerHTML = html;
+}
+
+/* ---------------- ROUTE ---------------- */
+var path = window.location.pathname.replace(/\/+$/, '') || '/';
+if (!token) { needLogin(); }
+else if (path === '/servers') pageServers();
+else if (path === '/profiles') pageProfiles();
+else if (path === '/settings') pageSettings();
+else if (path === '/customize') pageCustomize();
+else if (path === '/event') pageEvent();
+else if (path === '/admin') pageAdmin();
+else { window.location.href = '/'; }
+</script>
+</body>
+</html>
